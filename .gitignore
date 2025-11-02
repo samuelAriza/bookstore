@@ -1,0 +1,4 @@
+*.sh
+*.pem
+bookstore-ips.txt
+.DS_Store
