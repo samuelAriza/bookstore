@@ -1,10 +1,23 @@
 from flask import Flask, render_template
 from extensions import db, login_manager
 from models.user import User
+import os
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'secretkey'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///bookstore.db'
+
+# Configuración
+app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'secretkey')
+
+# Configuración de base de datos
+DB_HOST = os.getenv('DB_HOST', 'db')
+DB_PORT = os.getenv('DB_PORT', '3306')
+DB_NAME = os.getenv('DB_NAME', 'bookstore')
+DB_USER = os.getenv('DB_USER', 'bookstore_user')
+DB_PASSWORD = os.getenv('DB_PASSWORD', 'bookstore_pass')
+
+# URI de la base de datos MySQL
+app.config['SQLALCHEMY_DATABASE_URI'] = f'mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}'
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)
 login_manager.init_app(app)
@@ -49,9 +62,10 @@ def home():
     return render_template('home.html')
 
 if __name__ == '__main__':
-# OJO este conexto crea las tablas e inicia los proveedores de entrega, 
-# se debe ejecutar cada que se reinstala y ejecuta la aplicación Bookstore
+    # OJO este contexto crea las tablas e inicia los proveedores de entrega, 
+    # se debe ejecutar cada que se reinstala y ejecuta la aplicación Bookstore
     with app.app_context():
         db.create_all()
         initialize_delivery_providers()
     app.run(host="0.0.0.0", debug=True)
+
