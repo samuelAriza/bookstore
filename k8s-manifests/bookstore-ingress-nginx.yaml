@@ -2,24 +2,47 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: bookstore-ingress
-  namespace: default
+  namespace: bookstore
   annotations:
     nginx.ingress.kubernetes.io/rewrite-target: /
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
 spec:
   ingressClassName: nginx
   tls:
   - hosts:
-    - bookstore.project2.tech
-    secretName: bookstore-tls
+    - bookstore.example.com  # Replace with actual domain
+    secretName: bookstore-tls-cert
   rules:
-  - host: bookstore.project2.tech
+  - host: bookstore.example.com  # Replace with actual domain
     http:
       paths:
+      - path: /auth
+        pathType: Prefix
+        backend:
+          service:
+            name: auth-service
+            port:
+              number: 80
+      - path: /catalog
+        pathType: Prefix
+        backend:
+          service:
+            name: catalog-service
+            port:
+              number: 80
+      - path: /purchase
+        pathType: Prefix
+        backend:
+          service:
+            name: purchase-service
+            port:
+              number: 80
       - path: /
         pathType: Prefix
         backend:
           service:
-            name: bookstore-service
+            name: catalog-service
             port:
               number: 80
+

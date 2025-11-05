@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8
+    restart: always
+    environment:
+      MYSQL_DATABASE: bookstore
+      MYSQL_USER: bookstore_user
+      MYSQL_PASSWORD: bookstore_pass
+      MYSQL_ROOT_PASSWORD: root_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - bookstore_net
+
+  auth:
+    build: ./services/auth_service
+    restart: always
+    environment:
+      - FLASK_ENV=development
+      - DB_HOST=db
+      - DB_USER=bookstore_user
+      - DB_PASSWORD=bookstore_pass
+      - DB_NAME=bookstore
+    ports:
+      - "5001:5001"
+    depends_on:
+      - db
+    networks:
+      - bookstore_net
+
+  catalog:
+    build: ./services/catalog_service
+    restart: always
+    environment:
+      - FLASK_ENV=development
+      - DB_HOST=db
+      - DB_USER=bookstore_user
+      - DB_PASSWORD=bookstore_pass
+      - DB_NAME=bookstore
+    ports:
+      - "5002:5002"
+    depends_on:
+      - db
+    networks:
+      - bookstore_net
+
+  purchase:
+    build: ./services/purchase_service
+    restart: always
+    environment:
+      - FLASK_ENV=development
+      - DB_HOST=db
+      - DB_USER=bookstore_user
+      - DB_PASSWORD=bookstore_pass
+      - DB_NAME=bookstore
+    ports:
+      - "5003:5003"
+    depends_on:
+      - db
+    networks:
+      - bookstore_net
+
+volumes:
+  db_data:
+
+networks:
+  bookstore_net:

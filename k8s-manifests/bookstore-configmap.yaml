@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bookstore-config
+  namespace: bookstore
+data:
+  FLASK_ENV: "production"
+  DB_PORT: "3306"
+  # Additional configuration can be added here
